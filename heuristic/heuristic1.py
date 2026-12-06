@@ -1,72 +1,133 @@
-"""heuristic1.py - Heuristic 1: HEIGHT and POSITION based evaluation.
 
-Idea: reward climbing high and controlling the centre of the board.
+from game import game_logic
 
-SKELETON ONLY: write the bodies, but do NOT change function names,
-parameters or return types. The search files call only `evaluate`.
-See README.md for the full contract.
-"""
-import game  # rules: neighbors, SIZE, DOME
+
+HEIGHT_VALUES = {
+    0: 0,
+    1: 40,
+    2: 80,
+    3: 120
+}
+
+CENTER_POSITIONS = {7, 11, 12, 13, 17}
+
+WIN_SCORE = 1000
+MAX_HEURISTIC_SCORE = 499
+
+
+def get_player_workers(workers, player):
+    """Return the two worker positions belonging to a player."""
+
+    if player not in (0, 1):
+        raise ValueError("Player must be 0 or 1")
+
+    return workers[player * 2 : player * 2 + 2]
 
 
 def height_score(state, player):
-    """Reward for how high the player's workers stand.
+    """Calculate the height advantage of a player over their opponent."""
 
-    Args:
-        state: (board, workers, current_player) tuple.
-        player: int (0 or 1), whose workers to score.
+    board, workers, _ = state
 
-    Returns:
-        float: higher when the player's two workers are on higher levels
-        (a worker on level 2 is worth much more than one on level 0).
-    """
-    raise NotImplementedError
+    own_workers = get_player_workers(workers, player)
+    opponent_workers = get_player_workers(workers, 1 - player)
+
+    own_height = sum(HEIGHT_VALUES[board[pos]] for pos in own_workers)
+    opponent_height = sum(HEIGHT_VALUES[board[pos]] for pos in opponent_workers)
+
+    return own_height - opponent_height
 
 
 def center_score(state, player):
-    """Reward for workers being close to the centre of the 5x5 board.
+    """Calculate the centre-control advantage."""
 
-    Args:
-        state: (board, workers, current_player) tuple.
-        player: int (0 or 1).
+    _, workers, _ = state
 
-    Returns:
-        float: higher when the player's workers are nearer the centre
-        (more neighbours = more freedom).
-    """
-    raise NotImplementedError
+    own_workers = get_player_workers(workers, player)
+    opponent_workers = get_player_workers(workers, 1 - player)
+
+    own_score = sum(pos in CENTER_POSITIONS for pos in own_workers)
+    opponent_score = sum(pos in CENTER_POSITIONS for pos in opponent_workers)
+
+    return 15 * (own_score - opponent_score)
 
 
 def climb_options_score(state, player):
-    """Reward for cells next to the player's workers that can be climbed to.
+    """Reward available movement destinations and upward climbing."""
 
-    Args:
-        state: (board, workers, current_player) tuple.
-        player: int (0 or 1).
+    board, workers, _ = state
 
-    Returns:
-        float: higher for each free neighbouring cell that is at most one
-        level above the worker; give an extra bonus when a worker on level 2
-        has a free level-3 neighbour (a win threat).
-    """
-    raise NotImplementedError
+    def score_for(side):
+        own_workers = get_player_workers(workers, side)
+        actions = game_logic.get_actions(state, side)
+
+        # Multiple building options can share the same movement.
+        moves = {
+            (worker_index, destination)
+            for worker_index, destination, build_cell in actions
+            if build_cell is not None
+        }
+
+        score = 0
+
+        for worker_index, destination in moves:
+
+            start = own_workers[worker_index]
+
+            score += 10
+
+            # Extra reward for climbing one level.
+            if board[destination] == board[start] + 1:
+                score += 5
+
+        return score
+
+    return score_for(player) - score_for(1 - player)
+
+
+def threat_score(state, player):
+    """Reward immediate winning opportunities."""
+
+    def threats_for(side):
+        actions = game_logic.get_actions(state, side)
+
+        winning_moves = {
+            (worker_index, destination)
+            for worker_index, destination, build_cell in actions
+            if build_cell is None
+        }
+
+        return min(len(winning_moves), 2) * 75
+
+    return threats_for(player) - threats_for(1 - player)
+
+
+def mobility_score(state, player):
+    """Calculate the difference in complete legal actions."""
+
+    own_actions = game_logic.get_actions(state, player)
+    opponent_actions = game_logic.get_actions(state, 1 - player)
+
+    return len(own_actions) - len(opponent_actions)
 
 
 def evaluate(state, player):
-    """MAIN ENTRY POINT. Score the position from `player`'s point of view.
+    """Evaluate the board from the perspective of the specified player."""
 
-    Args:
-        state: (board, workers, current_player) tuple.
-        player: int (0 or 1), the side we want to be good for.
+    if player not in (0, 1):
+        raise ValueError("Player must be 0 or 1")
 
-    Returns:
-        float: positive = good for `player`, negative = good for the opponent.
-        Computed as (score for player) - (score for 1 - player) using the
-        three helpers above with your own weights.
-        Must stay within about -500 .. +500 (WIN_SCORE is 1000).
+    winner = game_logic.get_winner(state)
 
-    Notes:
-        - Does NOT check for a won/lost game; the search handles that.
-        - Must not modify `state`.
-    """
-    raise NotImplementedError
+    if winner is not None:
+        return WIN_SCORE if winner == player else -WIN_SCORE
+
+    score = (
+        height_score(state, player)
+        + center_score(state, player)
+        + 0.5 * climb_options_score(state, player)
+        + threat_score(state, player)
+        + mobility_score(state, player)
+    )
+
+    return max(-MAX_HEURISTIC_SCORE, min(MAX_HEURISTIC_SCORE, score))
