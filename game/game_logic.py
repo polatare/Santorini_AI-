@@ -17,31 +17,28 @@ def neighbors(position):
                 cells.append(r * SIZE + c)
     return cells
 
-board = create_board()
-
-def create_state(x, y, z, w, board=None):
-
+def create_state(x, y, z, w, board=None, current_player=0):
+    workers = (x, y, z, w)
+    if len(set(workers)) != 4 or any(not 0 <= p < SIZE * SIZE for p in workers):
+        raise ValueError("workers must be 4 distinct cells in 0..%d" % (SIZE * SIZE - 1))
     if board is None:
         board = create_board()
-
-    workers = (x, y, z, w)
-
-    return tuple(board), workers, 0
+    if len(board) != SIZE * SIZE:
+        raise ValueError("board must have %d cells" % (SIZE * SIZE))
+    return tuple(board), workers, current_player
 
 def get_actions(state, player=None):
 
     board, workers, current_player = state
     if player is None: 
         player = current_player
-
-    opponent = 1 - player
     actions = []
 
     for worker_index in range(2):
         start = workers[player * 2 + worker_index] 
 
         for destination in neighbors(start):
-            if destination in workers or board[destination] == 4:
+            if destination in workers or board[destination] == DOME:
                 continue
             if board[destination] > board[start] + 1:
                 continue
@@ -77,7 +74,7 @@ def apply_action(state, action):
     new_workers[current_player * 2 + worker_index] = destination
     if build_cell is not None:
         new_board[build_cell] += 1
-        return tuple(new_board), tuple(new_workers), 1 - current_player
+    return tuple(new_board), tuple(new_workers), 1 - current_player
 
 
 def get_winner(state):

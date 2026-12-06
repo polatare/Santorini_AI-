@@ -2,28 +2,24 @@ from game import game_logic
 WIN_SCORE = 1000
 NODES = 0
 
-def terminal_score(state, root_player, depth):
+def terminal_score(state, root_player, depth, actions=None):
     winner = game_logic.get_winner(state)
     if winner is not None:
-        if winner == root_player:
-            return WIN_SCORE + depth
-        else:
-            return -(WIN_SCORE + depth)
-    # ====5aly balak inn el state feha (board, workers, current_player) tuple ====
-    if not game_logic.get_actions(state):
-        if state[2] == root_player:
-            return -(WIN_SCORE + depth)
-        else:
-            return WIN_SCORE + depth
+        return (WIN_SCORE + depth) if winner == root_player else -(WIN_SCORE + depth)
+    if actions is None:
+        actions = game_logic.get_actions(state)
+    if not actions:
+        return -(WIN_SCORE + depth) if state[2] == root_player else WIN_SCORE + depth
     return None
 def minimax(state, depth, root_player, heuristic):
+    global NODES                        # fixes item 2
     NODES += 1
-    score = terminal_score(state, root_player, depth)
+    actions = game_logic.get_actions(state)
+    score = terminal_score(state, root_player, depth, actions)
     if score is not None:
         return score
-    if depth == 0:
+    if depth <= 0:
         return heuristic(state, root_player)
-    actions = game_logic.get_actions(state)
     if state[2] == root_player:
         best_score = float("-inf")
         for action in actions:
@@ -57,6 +53,9 @@ def choose_action(state, depth, heuristic):
         if score > best_score:
             best_score = score
             best_action = action
-
-    return best_action
+    stats = {
+        "nodes": NODES,
+        "score": best_score
+    }
+    return best_action, stats
 

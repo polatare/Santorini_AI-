@@ -2,45 +2,31 @@ from game import game_logic
 WIN_SCORE = 1000  
 NODES = 0
 
-def terminal_score(state, root_player, depth):
+def terminal_score(state, root_player, depth, actions=None):
     winner = game_logic.get_winner(state)
     if winner is not None:
-        if winner == root_player:
-            return WIN_SCORE + depth
-        else:
-            return -(WIN_SCORE + depth)
-    # ====5aly balak inn el state feha (board, workers, current_player) tuple ====
-    if not game_logic.get_actions(state):
-        if state[2] == root_player:
-            return -(WIN_SCORE + depth)
-        else:
-            return WIN_SCORE + depth
+        return (WIN_SCORE + depth) if winner == root_player else -(WIN_SCORE + depth)
+    if actions is None:
+        actions = game_logic.get_actions(state)
+    if not actions:
+        return -(WIN_SCORE + depth) if state[2] == root_player else WIN_SCORE + depth
     return None
-
 
 def order_actions(state, actions):
     board = state[0]
-    ordered = []
-
-   # hena beyemshy btama3 ya3ny algo tama3 :)
-    for level in (3, 2, 1, 0):
-        for action in actions: 
-            destination = action[1]
-            if board[destination] == level:
-                ordered.append(action)
-
-    return ordered
+    return sorted(actions, key=lambda action: -board[action[1]])
 
 
 def alphabeta(state, depth, alpha, beta, root_player, heuristic):
     global NODES
     NODES += 1
-    score = terminal_score(state, root_player, depth)
+    actions = game_logic.get_actions(state)
+    score = terminal_score(state, root_player, depth, actions)
     if score is not None:
         return score
-    if depth == 0:
+    if depth <= 0:                      # also fixes item 3
         return heuristic(state, root_player)
-    actions = order_actions(state, game_logic.get_actions(state))
+    actions = order_actions(state, actions)
     if state[2] == root_player:         
         best = float("-inf")
         for action in actions:
