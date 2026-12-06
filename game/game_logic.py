@@ -1,3 +1,4 @@
+
 SIZE = 5
 DOME = 4
 
@@ -18,10 +19,14 @@ def neighbors(position):
 
 board = create_board()
 
-def create_state(x , y , z , w):
-    board
-    workers = [x , y , z , w]
-    return board, workers, 0
+def create_state(x, y, z, w, board=None):
+
+    if board is None:
+        board = create_board()
+
+    workers = (x, y, z, w)
+
+    return tuple(board), workers, 0
 
 def get_actions(state, player=None):
 
@@ -43,11 +48,22 @@ def get_actions(state, player=None):
             if board[destination] == 3:
                 actions.append((worker_index, destination, None))
                 continue
+            
+            occupied_after_move = set(workers)
+            occupied_after_move.remove(start)
+            occupied_after_move.add(destination)
+            
             for build_cell in neighbors(destination):
-                if build_cell in workers or build_cell == destination:
+
+                if build_cell in occupied_after_move:
                     continue
-                if board[build_cell] < 4:
-                    actions.append((worker_index, destination, build_cell))
+                # Cannot build on a dome
+                if board[build_cell] == DOME:
+                    continue
+
+                actions.append(
+                    (worker_index, destination, build_cell)
+                )
 
     return actions
 
