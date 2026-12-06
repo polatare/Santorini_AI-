@@ -12,9 +12,19 @@ def terminal_score(state, root_player, depth, actions=None):
         return -(WIN_SCORE + depth) if state[2] == root_player else WIN_SCORE + depth
     return None
 
+
+
+
 def order_actions(state, actions):
     board = state[0]
     return sorted(actions, key=lambda action: -board[action[1]])
+
+
+
+
+
+
+
 
 
 def alphabeta(state, depth, alpha, beta, root_player, heuristic):
@@ -24,7 +34,7 @@ def alphabeta(state, depth, alpha, beta, root_player, heuristic):
     score = terminal_score(state, root_player, depth, actions)
     if score is not None:
         return score
-    if depth <= 0:                      # also fixes item 3
+    if depth <= 0:                      
         return heuristic(state, root_player)
     actions = order_actions(state, actions)
     if state[2] == root_player:         
@@ -46,6 +56,13 @@ def alphabeta(state, depth, alpha, beta, root_player, heuristic):
         if alpha >= beta:
             break
     return best
+
+
+
+
+
+
+
 
 
 def choose_action(state, depth, heuristic):

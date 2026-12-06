@@ -11,6 +11,11 @@ def terminal_score(state, root_player, depth, actions=None):
     if not actions:
         return -(WIN_SCORE + depth) if state[2] == root_player else WIN_SCORE + depth
     return None
+
+
+
+
+    
 def minimax(state, depth, root_player, heuristic):
     global NODES                        # fixes item 2
     NODES += 1
@@ -35,6 +40,14 @@ def minimax(state, depth, root_player, heuristic):
             if score < best_score:
                 best_score = score
     return best_score
+
+
+
+
+
+
+
+
 def choose_action(state, depth, heuristic):
     global NODES
     NODES = 0
