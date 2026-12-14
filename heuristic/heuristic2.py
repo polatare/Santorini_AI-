@@ -1,10 +1,13 @@
-from game.game_logic import get_actions, neighbors, DOME
+from game.game_logic import get_actions, neighbors, DOME, get_winner
 
 HEIGHT_VALUES = (0, 40, 80, 120)
 IMMEDIATE_WIN_SCORE = 450
 OPEN_THREAT_SCORE = 100
 DOUBLE_THREAT_SCORE = 200
 MAX_HEURISTIC_SCORE = 499
+
+
+WIN_SCORE = 1000
 
 def mobility_score(state, player, actions=None):
     if actions is None:
@@ -39,8 +42,16 @@ def blocking_score(state, player):
 
 def evaluate(state, player):
     opponent = 1 - player
+
+    winner = get_winner(state)
+    
+    if winner is not None:
+        return WIN_SCORE if winner == player else -WIN_SCORE
+    
     mine = get_actions(state, player)     
     theirs = get_actions(state, opponent)
+
+
     equation = (
         2 * (mobility_score(state, player, mine) - mobility_score(state, opponent, theirs))
         + (win_threat_score(state, player, mine) - win_threat_score(state, opponent, theirs))

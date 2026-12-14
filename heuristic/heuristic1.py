@@ -3,9 +3,6 @@ IMMEDIATE_WIN_SCORE = 450
 OPEN_THREAT_SCORE = 75      
 DOUBLE_THREAT_SCORE = 200   
 
-
-
-
 HEIGHT_VALUES = {
     0: 0,
     1: 40,
@@ -13,26 +10,12 @@ HEIGHT_VALUES = {
     3: 120
 }
 
-
-
-
-
 CENTER_POSITIONS = {7, 11, 12, 13, 17}
-
-
-
-
 
 WIN_SCORE = 1000
 MAX_HEURISTIC_SCORE = 499
 def all_actions(state):
     return {0: game_logic.get_actions(state, 0), 1: game_logic.get_actions(state, 1)}
-
-
-
-
-
-
 
 
 def get_player_workers(workers, player):
@@ -42,11 +25,6 @@ def get_player_workers(workers, player):
         raise ValueError("Player must be 0 or 1")
 
     return workers[player * 2 : player * 2 + 2]
-
-
-
-
-
 
 
 def height_score(state, player):
@@ -63,11 +41,6 @@ def height_score(state, player):
     return own_height - opponent_height
 
 
-
-
-
-
-
 def center_score(state, player):
     """Calculate the centre-control advantage."""
 
@@ -80,10 +53,6 @@ def center_score(state, player):
     opponent_score = sum(pos in CENTER_POSITIONS for pos in opponent_workers)
 
     return 15 * (own_score - opponent_score)
-
-
-
-
 
 
 def climb_options_score(state, player, acts=None):
@@ -106,9 +75,6 @@ def climb_options_score(state, player, acts=None):
 
 
 
-
-
-
 def threat_score(state, player, acts=None):
     if acts is None:
         acts = all_actions(state)
@@ -125,24 +91,10 @@ def threat_score(state, player, acts=None):
     return threats_for(player) - threats_for(1 - player)
 
 
-
-
-
-
-
-
-
 def mobility_score(state, player, acts=None):
     if acts is None:
         acts = all_actions(state)
     return len(acts[player]) - len(acts[1 - player])
-
-
-
-
-
-
-
 
 
 

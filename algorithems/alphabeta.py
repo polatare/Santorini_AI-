@@ -20,13 +20,6 @@ def order_actions(state, actions):
     return sorted(actions, key=lambda action: -board[action[1]])
 
 
-
-
-
-
-
-
-
 def alphabeta(state, depth, alpha, beta, root_player, heuristic):
     global NODES
     NODES += 1
@@ -56,13 +49,6 @@ def alphabeta(state, depth, alpha, beta, root_player, heuristic):
         if alpha >= beta:
             break
     return best
-
-
-
-
-
-
-
 
 
 def choose_action(state, depth, heuristic):
